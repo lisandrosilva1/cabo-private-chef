@@ -501,10 +501,16 @@
           </div>
 
           <div class="gi-field">
+            <label>Date of service</label>
+            <input type="date" id="giDate" class="gi-input" style="margin-bottom:0;">
+            <p class="menu-desc" id="giDateNote"></p>
+          </div>
+
+          <div class="gi-field">
             <label>Guests</label>
             <div class="stepper">
               <button type="button" id="giPaxMinus">−</button>
-              <span class="count" id="giPaxCount">6</span>
+              <span class="count" id="giPaxCount">8</span>
               <button type="button" id="giPaxPlus">+</button>
             </div>
           </div>
@@ -520,16 +526,17 @@
           <div class="gi-field">
             <label>Payment</label>
             <div class="pay-toggle" id="giPayGroup">
-              <button type="button" class="pay-pill active" data-mode="deposit">30% Deposit<small>+ 8.5% tax</small></button>
-              <button type="button" class="pay-pill" data-mode="full">Full Payment<small>+ 8.5% tax</small></button>
+              <button type="button" class="pay-pill active" data-mode="deposit">30% Deposit<small>+ 8.9% tax</small></button>
+              <button type="button" class="pay-pill" data-mode="full">Full Payment<small>+ 8.9% tax</small></button>
             </div>
           </div>
 
           <div class="gi-lines">
-            <div class="row"><span>Per person</span><span id="giPerPerson">$45</span></div>
-            <div class="row"><span>Subtotal (<span id="giGuestsEcho">6</span> guests)</span><span id="giSubtotal">$270</span></div>
-            <div class="row"><span>Tax (8.5%)</span><span id="giTax">$22.95</span></div>
-            <div class="row total"><span id="giDueLabel">Due Today · 30% Deposit</span><span id="giDue">$87.89</span></div>
+            <div class="row"><span>Per person</span><span id="giPerPerson">$50.00</span></div>
+            <div class="row"><span>Subtotal (<span id="giGuestsEcho">8</span> guests)</span><span id="giSubtotal">$400.00</span></div>
+            <div class="row" id="giHolidayRow" style="display:none;"><span>Holiday rate (+30% on service)</span><span id="giHoliday">$0.00</span></div>
+            <div class="row"><span>Tax (8.9%)</span><span id="giTax">$35.60</span></div>
+            <div class="row total"><span id="giDueLabel">Due Today · 30% Deposit</span><span id="giDue">$130.68</span></div>
           </div>
           <p class="gratuity-note">Gratuity not included 😉</p>
         </div>
@@ -813,30 +820,53 @@
   /* ---- All-Inclusive: menus, guests, date/time, location, payment ---- */
   const MENUS = {
     breakfast: [
-      { name: 'Breakfast Cabo', price: 45, desc: 'Fresh coffee & creamer, orange juice, seasonal fruit plate, bacon & sausages, hash browns, refried beans, avocado toast, ranchero eggs, hot cakes.' },
-      { name: 'Pacific Breakfast', price: 48, desc: 'Fresh coffee & creamer, orange juice, seasonal fruit plate, bacon & sausages, refried beans, creamy potatoes, breakfast burrito & French toast.' },
-      { name: 'Peninsula Breakfast', price: 48, desc: 'Fresh coffee & creamer, orange juice, seasonal fruit plate, bacon & sausages, hash browns, refried beans, cooked oatmeal, Nutella & banana toast, scrambled eggs and chilaquiles.' },
-      { name: 'Mimosas Brunch', price: 75, desc: 'Mimosas, avocado toast, chilaquiles, eggs your way, French toast, hash browns, seasonal fruit, bacon, and cooked oatmeal.' }
+      { name: 'Breakfast Cabo', price: 50, ingredients: 24, desc: 'Fresh coffee & creamer, orange juice, seasonal fruit plate, bacon & sausages, hash browns, refried beans, avocado toast, ranchero eggs, hot cakes.' },
+      { name: 'Pacific Breakfast', price: 53, ingredients: 24, desc: 'Fresh coffee & creamer, orange juice, seasonal fruit plate, bacon & sausages, refried beans, creamy potatoes, breakfast burrito & French toast.' },
+      { name: 'Peninsula Breakfast', price: 53, ingredients: 24, desc: 'Fresh coffee & creamer, orange juice, seasonal fruit plate, bacon & sausages, hash browns, refried beans, cooked oatmeal, Nutella & banana toast, scrambled eggs and chilaquiles.' },
+      { name: 'Mimosas Brunch', price: 83, ingredients: 24, desc: 'Mimosas, avocado toast, chilaquiles, eggs your way, French toast, hash browns, seasonal fruit, bacon, and cooked oatmeal.' }
     ],
     lunch: [
-      { name: 'Taco Party', price: 55, desc: 'Guacamole, pico de gallo, chips & salsa, refried beans, Mexican rice and coleslaw, with chicken, beef, shrimp & fish tacos on corn and flour tortillas.' },
-      { name: 'Norte Lunch', price: 55, desc: 'Flank steak & chicken fajitas, Mexican red rice, refried beans, pico de gallo, guacamole, tortilla chips and salsa.' },
-      { name: 'Baja Fresh Lunch', price: 58, desc: 'Coconut fish ceviche, tuna sashimi, shrimp Caesar salad, guacamole and pico de gallo, with fresh cucumber or mint-lime water.' },
-      { name: 'Beach Lunch', price: 59, desc: 'Beef tostada, smoked marlin empanada, shrimp burrito, guacamole, pico de gallo and salsa.' }
+      { name: 'Taco Party', price: 61, ingredients: 30, desc: 'Guacamole, pico de gallo, chips & salsa, refried beans, Mexican rice and coleslaw, with chicken, beef, shrimp & fish tacos on corn and flour tortillas.' },
+      { name: 'Norte Lunch', price: 61, ingredients: 30, desc: 'Flank steak & chicken fajitas, Mexican red rice, refried beans, pico de gallo, guacamole, tortilla chips and salsa.' },
+      { name: 'Baja Fresh Lunch', price: 64, ingredients: 30, desc: 'Coconut fish ceviche, tuna sashimi, shrimp Caesar salad, guacamole and pico de gallo, with fresh cucumber or mint-lime water.' },
+      { name: 'Beach Lunch', price: 65, ingredients: 30, desc: 'Beef tostada, smoked marlin empanada, shrimp burrito, guacamole, pico de gallo and salsa.' }
     ],
     dinner: [
-      { name: 'Peninsula', price: 78, desc: 'Chicken tinga tostada; creamy carrot soup with crispy shrimp; roasted chicken breast with Parma ham, cheese, and mushroom sauce with mashed potatoes; deconstructed tres leches cake.' },
-      { name: 'De Cortez Dinner', price: 78, desc: 'Coconut shrimp with mango sauce; blackened warm veggie salad with mustard-honey dressing; sea bass steak with poblano sauce, corn, and mixed veggies; chocolate volcano cake with raspberry sauce.' },
-      { name: 'Blue Desert', price: 85, desc: 'Tuna sashimi tostada; poblano and corn soup with lobster tail; beef tenderloin and shrimp duo with three purées; key lime pie with lemon sorbet.' },
-      { name: 'Classic Surf & Turf', price: 91, desc: 'Sea bass quesadilla; tortilla soup; beef tenderloin & lobster tail with baked potatoes, cherry tomatoes, and asparagus in garlic cream sauce; churros with chocolate and vanilla ice cream.' },
-      { name: 'A Decade of Flavors: Los Cabos Culinary Journey', price: 95, desc: 'Mexican street corn salad; green Mexican tamal with green sauce; quarter roasted farm chicken with root vegetables and adobo sauce; corn pound cake with rompope sauce.' },
-      { name: 'Cabo Paradise', price: 97, desc: 'Baja ceviche tostada; roasted poblano cream soup with scallops; herb-crusted rack of lamb with rosemary mashed potatoes and sautéed asparagus; coconut flan with passion fruit sauce.' },
-      { name: 'Pacifico Elegance', price: 97, desc: 'Smoked tuna salad tostada; creamy clam chowder; 7-hour braised short rib with creamy mashed potatoes and steamed vegetables; red fruit mousse with tangerine sauce.' }
+      { name: 'Peninsula', price: 86, ingredients: 44, desc: 'Chicken tinga tostada; creamy carrot soup with crispy shrimp; roasted chicken breast with Parma ham, cheese, and mushroom sauce with mashed potatoes; deconstructed tres leches cake.' },
+      { name: 'De Cortez Dinner', price: 86, ingredients: 44, desc: 'Coconut shrimp with mango sauce; blackened warm veggie salad with mustard-honey dressing; sea bass steak with poblano sauce, corn, and mixed veggies; chocolate volcano cake with raspberry sauce.' },
+      { name: 'Blue Desert', price: 94, ingredients: 30, desc: 'Tuna sashimi tostada; poblano and corn soup with lobster tail; beef tenderloin and shrimp duo with three purées; key lime pie with lemon sorbet.' },
+      { name: 'Classic Surf & Turf', price: 100, ingredients: 35, desc: 'Sea bass quesadilla; tortilla soup; beef tenderloin & lobster tail with baked potatoes, cherry tomatoes, and asparagus in garlic cream sauce; churros with chocolate and vanilla ice cream.' },
+      { name: 'A Decade of Flavors: Los Cabos Culinary Journey', price: 105, ingredients: 44, desc: 'Mexican street corn salad; green Mexican tamal with green sauce; quarter roasted farm chicken with root vegetables and adobo sauce; corn pound cake with rompope sauce.' },
+      { name: 'Cabo Paradise', price: 107, ingredients: 30, desc: 'Baja ceviche tostada; roasted poblano cream soup with scallops; herb-crusted rack of lamb with rosemary mashed potatoes and sautéed asparagus; coconut flan with passion fruit sauce.' },
+      { name: 'Pacifico Elegance', price: 107, ingredients: 44, desc: 'Smoked tuna salad tostada; creamy clam chowder; 7-hour braised short rib with creamy mashed potatoes and steamed vegetables; red fruit mousse with tangerine sauce.' }
     ]
   };
 
-  const giState = { meal: 'breakfast', guests: 6, location: 'San José del Cabo', mode: 'deposit' };
-  const GI_TAX_RATE = 0.085;
+  const giState = { meal: 'breakfast', guests: 8, location: 'San José del Cabo', mode: 'deposit', date: '' };
+  // Mismos valores que src/data/{holiday,menus}.ts en ctb-platform. Este sitio es un
+  // index.html suelto: no puede importarlos, así que se copian y se nombra la fuente.
+  const GI_HOLIDAY_RATE = 0.30;       // holiday.ts HOLIDAY_RATE
+  const GI_HOLIDAY_FROM = [12, 24];   // HOLIDAY_FROM
+  const GI_HOLIDAY_TO   = [1, 5];     // HOLIDAY_TO
+  const GI_MIN_GUESTS = 8;            // menus.ts PER_PERSON_MIN_GUESTS
+  const GI_MAX_GUESTS = 18;           // menus.ts MAX_QUOTABLE_GUESTS
+  // La temporada alta cruza el fin de año, así que la ventana va de 24-dic a 5-ene y
+  // hay que probar los dos lados. El recargo cae SOLO sobre el servicio (precio menos
+  // insumos), nunca sobre la comida — la misma regla que holidaySurcharge() en el repo.
+  function giIsHoliday(iso){
+    if (!iso) return false;
+    const [, mm, dd] = iso.split('-').map(Number);
+    if (!mm || !dd) return false;
+    const after = mm > GI_HOLIDAY_FROM[0] || (mm === GI_HOLIDAY_FROM[0] && dd >= GI_HOLIDAY_FROM[1]);
+    const before = mm < GI_HOLIDAY_TO[0] || (mm === GI_HOLIDAY_TO[0] && dd <= GI_HOLIDAY_TO[1]);
+    return after || before;
+  }
+  function currentIngredients(){
+    const sel = document.getElementById('menuSelect');
+    const o = sel.options[sel.selectedIndex];
+    return o ? Number(o.dataset.ingredients || 0) : 0;
+  }
+  const GI_TAX_RATE = 0.089;
   const GI_DEPOSIT_RATE = 0.30;
   const giFmt = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -851,6 +881,7 @@
         opt.value = item.price;
         opt.dataset.name = item.name;
         opt.dataset.desc = item.desc;
+        opt.dataset.ingredients = item.ingredients;
         opt.textContent = `${item.name} — $${item.price}`;
         sel.appendChild(opt);
       });
@@ -870,13 +901,22 @@
     document.getElementById('giPaxCount').textContent = giState.guests;
     const perPerson = parseFloat(document.getElementById('menuSelect').value || 0);
     const subtotal = perPerson * giState.guests;
-    const tax = subtotal * GI_TAX_RATE;
-    const total = subtotal + tax;
+    const holiday = giIsHoliday(giState.date)
+      ? Math.max(0, perPerson - currentIngredients()) * giState.guests * GI_HOLIDAY_RATE
+      : 0;
+    const tax = (subtotal + holiday) * GI_TAX_RATE;
+    const total = subtotal + holiday + tax;
     const due = giState.mode === 'deposit' ? total * GI_DEPOSIT_RATE : total;
 
     document.getElementById('giPerPerson').textContent = '$' + perPerson.toFixed(2);
     document.getElementById('giGuestsEcho').textContent = giState.guests;
     document.getElementById('giSubtotal').textContent = giFmt(subtotal);
+    const hRow = document.getElementById('giHolidayRow');
+    hRow.style.display = holiday > 0 ? '' : 'none';
+    document.getElementById('giHoliday').textContent = giFmt(holiday);
+    document.getElementById('giDateNote').textContent = holiday > 0
+      ? 'December 24 to January 5 is our holiday rate: +30% on the service, never on the ingredients.'
+      : '';
     document.getElementById('giTax').textContent = giFmt(tax);
     document.getElementById('giDueLabel').textContent = giState.mode === 'deposit' ? 'Due Today · 30% Deposit' : 'Due Today · Full Payment';
     document.getElementById('giDue').textContent = giFmt(due);
@@ -904,7 +944,9 @@
       `Guests: ${giState.guests}\n` +
       `Location: ${giState.location}\n` +
       `Payment: ${giState.mode === 'deposit' ? '30% deposit' : 'full payment'} — Total ${giFmt(total)}, due now ${giFmt(due)}\n\n` +
-      `I've added my preferred date to a Google Calendar invite / will confirm it here.`;
+      (giState.date ? `Date: ${giState.date}\n` : '') +
+      (giIsHoliday(giState.date) ? `Holiday rate applied (+30% on the service).\n` : '') +
+      `\nI will confirm the time here.`;
     window.__ctbRequest = {
       form: 'private_chef', channel: 'email', message: bodyText,
       name: name, phone: phone, email: email,
@@ -925,11 +967,16 @@
 
   document.getElementById('menuSelect').addEventListener('change', renderGI);
 
+  // El «+» no tenía tope: un grupo de 40 se cotizaba con la tarifa de ocho. Arriba de
+  // GI_MAX_GUESTS el equipo deja de ser un chef y un mesero, y eso se cotiza a mano.
   document.getElementById('giPaxPlus').addEventListener('click', () => {
-    giState.guests++; renderGI();
+    if (giState.guests < GI_MAX_GUESTS){ giState.guests++; renderGI(); }
   });
   document.getElementById('giPaxMinus').addEventListener('click', () => {
-    if (giState.guests > 6){ giState.guests--; renderGI(); }
+    if (giState.guests > GI_MIN_GUESTS){ giState.guests--; renderGI(); }
+  });
+  document.getElementById('giDate').addEventListener('change', e => {
+    giState.date = e.target.value; renderGI();
   });
 
   document.querySelectorAll('#locPills .loc-pill').forEach(btn => {
