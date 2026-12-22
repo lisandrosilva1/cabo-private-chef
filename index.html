@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" style="background-color:#322F2A;">
 <head>
+<!-- Primero de todo, y antes de cualquier texto: el navegador decide la codificacion
+     con los primeros 1024 bytes. La pagina no lo declaraba y dependia por completo del
+     encabezado del servidor; donde ese encabezado falta, los acentos y los puntos
+     medios se rompen en pantalla. -->
+<meta charset="utf-8">
 <!-- Google tag (gtag.js) — CTB platform property G-Z9PBY6N7DX -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z9PBY6N7DX"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-Z9PBY6N7DX");</script>
@@ -239,6 +244,22 @@
   .menu-example-item .ex-desc{ font-size:12.5px; color:var(--sand-dim); line-height:1.55; }
   .menu-desc{ font-size:12.5px; color:var(--sand-dim); line-height:1.55; margin-top:10px; }
 
+  /* Los extras del equipo y el empujon. El dorado de este sitio esta reservado para
+     lo que el cliente GANA, asi que el empujon lo usa y las casillas no. */
+  .gi-extras{ display:flex; flex-direction:column; gap:8px; }
+  /* `.gi-field label` de arriba pone mayusculas, letter-spacing y display:block a
+     TODO label que viva dentro de un .gi-field. Estas tarjetas son labels, asi que
+     heredaban las tres cosas: el texto salia gritado y el checkbox se iba a su propio
+     renglon. Se reponen aqui los tres valores en vez de reordenar la hoja entera. */
+  .gi-field .gi-extra{ display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; transition:border-color .15s, background .15s; text-transform:none; letter-spacing:normal; color:var(--sand); margin-bottom:0; }
+  .gi-field .gi-extra:hover{ border-color:var(--gold); }
+  .gi-field .gi-extra.is-on{ border-color:var(--gold); background:rgba(178,143,82,0.09); }
+  .gi-field .gi-extra input{ margin-top:3px; accent-color:var(--gold); flex:none; }
+  .gi-field .gi-extra .x-main{ flex:1; min-width:0; }
+  .gi-field .gi-extra .x-name{ display:block; font-size:13.5px; font-weight:600; color:var(--sand); }
+  .gi-field .gi-extra .x-note{ display:block; font-size:11.5px; color:var(--sand-dim); line-height:1.45; margin-top:2px; }
+  .gi-field .gi-extra .x-fee{ flex:none; font-size:13px; font-weight:600; color:var(--gold-soft); }
+  .gi-nudge{ margin-top:10px; padding:10px 12px; border:1px solid var(--gold); border-radius:8px; background:rgba(178,143,82,0.1); color:var(--gold-soft); font-size:12.5px; font-weight:600; line-height:1.5; }
   .gi-field{ margin-bottom:16px; }
   .gi-field label{ display:block; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
   .gi-field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -466,17 +487,23 @@
             <label>Guests</label>
             <div class="stepper">
               <button type="button" id="paxMinus">−</button>
-              <span class="count" id="paxCount">1</span>
+              <span class="count" id="paxCount">2</span>
               <button type="button" id="paxPlus">+</button>
             </div>
           </div>
-          <div class="calc-tier" id="calcTier">1–8 guests · $200 USD chef's fee</div>
+          <div class="calc-tier" id="calcTier">2–4 guests · one chef, served family-style · $150 USD chef’s fee</div>
           <div class="calc-total">
             <span class="lbl">Chef's Fee</span>
-            <span class="amt" id="calcTotal">$200</span>
+            <span class="amt" id="calcTotal">$150</span>
           </div>
           <p class="gratuity-note">Gratuity not included 😉</p>
-          <div class="calc-ingredients">Ingredients average <strong>$15+ USD per person</strong> for a 4-course menu, billed at cost. Simpler menus (tacos, local fish) run closer to that starting point; premium picks like Wagyu, lamb, or lobster run higher — your final grocery cost depends on the menu you choose.</div>
+          <!-- Decia "$15+ per person, billed at cost". Dos problemas: la cifra estaba
+               muy por debajo de lo que el libro usa de verdad (INGREDIENTS_BY_MEAL en
+               menus.ts: $24 desayuno, $30 comida, $44 cena), asi que el cliente llegaba
+               esperando $15 y se encontraba el triple; y "at cost" es una promesa que
+               el repo prohibe por escrito, porque obliga a ensenar tickets de compra.
+               Ahora dice los numeros reales y no promete el costo. -->
+          <div class="calc-ingredients">Ingredients run about <strong>$24 per person at breakfast, $30 at lunch and $44 at dinner</strong>, and they are included in the all-inclusive menus below — one complete price, nothing added afterwards. On a menu built dish by dish they are quoted per guest before you book. Premium picks like Wagyu, lamb or lobster run higher.</div>
         </div>
 
         <div class="gi-field">
@@ -541,13 +568,24 @@
             </div>
           </div>
 
+          <div class="gi-field" id="giExtrasField">
+            <label>Add to your night</label>
+            <div class="gi-extras" id="giExtras"></div>
+          </div>
+
           <div class="gi-lines">
-            <div class="row"><span>Per person</span><span id="giPerPerson">$50.00</span></div>
+            <div class="row" id="giPerPersonRow"><span id="giPerPersonLabel">Per person</span><span id="giPerPerson">$50.00</span></div>
+            <div class="row" id="giTeamRow" style="display:none;"><span id="giTeamLabel">Chef &amp; team</span><span id="giTeam">$0.00</span></div>
+            <div class="row" id="giFoodRow" style="display:none;"><span id="giFoodLabel">Ingredients</span><span id="giFood">$0.00</span></div>
+            <div class="row" id="giServerRow" style="display:none;"><span>Server at the table</span><span id="giServerAmt">$0.00</span></div>
+            <div class="row" id="giLisandroRow" style="display:none;"><span>Chef Lisandro Silva</span><span id="giLisandroAmt">$0.00</span></div>
+            <div class="row" id="giTravelRow" style="display:none;"><span>Outside Los Cabos</span><span id="giTravelAmt">$0.00</span></div>
             <div class="row"><span>Subtotal (<span id="giGuestsEcho">8</span> guests)</span><span id="giSubtotal">$400.00</span></div>
             <div class="row" id="giHolidayRow" style="display:none;"><span>Holiday rate (+30% on service)</span><span id="giHoliday">$0.00</span></div>
             <div class="row"><span>Tax (8.9%)</span><span id="giTax">$35.60</span></div>
             <div class="row total"><span id="giDueLabel">Due Today · 30% Deposit</span><span id="giDue">$130.68</span></div>
           </div>
+          <p class="gi-nudge" id="giNudge" style="display:none;"></p>
           <p class="gratuity-note">Gratuity not included 😉</p>
         </div>
 
@@ -781,14 +819,44 @@
     else header.classList.remove('scrolled');
   });
 
-  let guests = 1;
+  let guests = 2;   // el minimo real: BUILDER_MIN_GUESTS en menus.ts
   let chefExampleMenu = '';
 
+  // LA ESCALERA DEL HONORARIO — copiada de CHEF_FEE_TIERS en src/data/menus.ts
+  // (ctb-platform). Este sitio es un index.html suelto y no puede importarla, asi que
+  // se copia y se nombra la fuente, igual que GI_HOLIDAY_RATE mas abajo.
+  //
+  // Corregida el 22-dic-2026. La tabla que estuvo aqui hasta hoy era la anterior al
+  // 21-dic y ya no coincidia con el libro: cobraba de mas a los grupos chicos y de
+  // menos a los grandes. Mismos numeros aqui y en menus.privatechefloscabos.com, o el
+  // cliente que abre las dos paginas ve dos precios distintos para la misma cena.
+  //
+  // Este archivo es publico. Lo que CTB paga a su equipo, y el margen que cada tramo
+  // deja, viven en el repo privado y se quedan ahi: aqui solo van los precios que el
+  // cliente ya ve en pantalla.
+  const CHEF_FEE_TIERS = [
+    { max: 4,  fee: 150 },   // un chef solo, servido al centro
+    { max: 5,  fee: 265 },   // el primer tramo que paga al mesero
+    { max: 9,  fee: 325 },
+    { max: 12, fee: 400 },
+    { max: 14, fee: 500 },
+    { max: 18, fee: 750 },
+  ];
+  function chefFeeFor(g){
+    for (const t of CHEF_FEE_TIERS) if (g <= t.max) return t.fee;
+    return CHEF_FEE_TIERS[CHEF_FEE_TIERS.length - 1].fee;
+  }
+  function tierLabelFor(g){
+    if (g <= 4)  return '2\u20134 guests \u00b7 one chef, served family-style';
+    if (g <= 5)  return '5 guests \u00b7 chef and server';
+    if (g <= 9)  return '6\u20139 guests \u00b7 chef and server';
+    if (g <= 12) return '10\u201312 guests \u00b7 chef and server';
+    if (g <= 14) return '13\u201314 guests \u00b7 chef and server';
+    return '15\u201318 guests \u00b7 chef and server';
+  }
   function tierFor(g){
-    if (g <= 8) return { label: '1–8 guests · $200 USD chef\u2019s fee', price: 200 };
-    if (g <= 13) return { label: '9–13 guests · $325 USD chef\u2019s fee', price: 325 };
-    if (g <= 17) return { label: '14–17 guests · $400 USD chef\u2019s fee', price: 400 };
-    return { label: '18+ guests · $650 USD chef\u2019s fee', price: 650 };
+    const fee = chefFeeFor(g);
+    return { label: tierLabelFor(g) + ' \u00b7 $' + fee + ' USD chef\u2019s fee', price: fee };
   }
 
   function renderCalc(){
@@ -819,10 +887,13 @@
   });
 
   document.getElementById('paxPlus').addEventListener('click', () => {
-    if (guests < 40){ guests++; renderCalc(); }
+    // El tope era 40, que cotizaba a una fiesta de cuarenta con la tarifa de ocho. La
+    // mesa de honorarios esta hecha para UN chef y UN mesero; de 18 en adelante hace
+    // falta otro par y eso se cotiza a mano. Mismo tope que la calculadora de abajo.
+    if (guests < 18){ guests++; renderCalc(); }
   });
   document.getElementById('paxMinus').addEventListener('click', () => {
-    if (guests > 1){ guests--; renderCalc(); }
+    if (guests > 2){ guests--; renderCalc(); }
   });
 
   renderCalc();
@@ -852,13 +923,43 @@
     ]
   };
 
-  const giState = { meal: 'breakfast', guests: 8, location: 'San José del Cabo', mode: 'deposit', date: '' };
+  const giState = { meal: 'breakfast', guests: 8, location: 'San José del Cabo', mode: 'deposit', date: '',
+                    server: false, lisandro: false, travel: false };
   // Mismos valores que src/data/{holiday,menus}.ts en ctb-platform. Este sitio es un
   // index.html suelto: no puede importarlos, así que se copian y se nombra la fuente.
   const GI_HOLIDAY_RATE = 0.30;       // holiday.ts HOLIDAY_RATE
   const GI_HOLIDAY_FROM = [12, 24];   // HOLIDAY_FROM
   const GI_HOLIDAY_TO   = [1, 5];     // HOLIDAY_TO
+  // Hasta el 22-dic-2026 este numero era un PISO: el boton «menos» se trababa en ocho
+  // y una mesa de cuatro no podia ni ver su precio. Ahora es el punto donde cambia el
+  // MODELO, no la disponibilidad — de ocho en adelante el menu es un precio plano por
+  // persona; abajo es el honorario del equipo para ese grupo mas los insumos del menu
+  // por persona. La misma correccion que se hizo el mismo dia en menus.
   const GI_MIN_GUESTS = 8;            // menus.ts PER_PERSON_MIN_GUESTS
+  const GI_FLOOR_GUESTS = 2;          // menus.ts BUILDER_MIN_GUESTS
+  // El insumo de un menu se LEE de su precio publicado, nunca se escribe aparte:
+  // precio - honorario(8)/8. Asi, a ocho personas la formula devuelve el precio
+  // publicado al centavo, y dos menus separados por $30 por persona no terminan
+  // costando lo mismo para una mesa de cuatro.
+  function giFoodPerGuest(pricePerPerson, meal){
+    return Math.max(0, pricePerPerson - chefFeeForMeal(meal, GI_MIN_GUESTS) / GI_MIN_GUESTS);
+  }
+  // El honorario por comida. Un desayuno es menos trabajo que una cena y no deberia
+  // cargar la misma tarifa — CHEF_FEE_TIERS_BY_MEAL en menus.ts.
+  const CHEF_FEE_TIERS_BY_MEAL = {
+    breakfast: [{max:4,fee:120},{max:5,fee:220},{max:12,fee:255},{max:14,fee:345},{max:18,fee:400}],
+    lunch:     [{max:4,fee:120},{max:5,fee:225},{max:12,fee:270},{max:14,fee:345},{max:18,fee:460}],
+    dinner:    CHEF_FEE_TIERS.map(t => ({ max: t.max, fee: t.fee })),
+  };
+  function chefFeeForMeal(meal, g){
+    const tiers = CHEF_FEE_TIERS_BY_MEAL[meal] || CHEF_FEE_TIERS_BY_MEAL.dinner;
+    for (const t of tiers) if (g <= t.max) return t.fee;
+    return tiers[tiers.length - 1].fee;
+  }
+  // Los tres extras que el dueno aprobo el 21-dic-2026 — team-extras.ts en el repo.
+  const GI_SERVER_FEE = 100, GI_SERVER_MAX = 4;   // de 5 en adelante ya viene incluido
+  const GI_LISANDRO_FEE = 250;                    // solo cenas
+  const GI_TRAVEL_FEE = 80;                       // fuera de Los Cabos; sin recargo de temporada
   const GI_MAX_GUESTS = 18;           // menus.ts MAX_QUOTABLE_GUESTS
   // La temporada alta cruza el fin de año, así que la ventana va de 24-dic a 5-ene y
   // hay que probar los dos lados. El recargo cae SOLO sobre el servicio (precio menos
@@ -907,16 +1008,112 @@
     return sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].dataset.desc : '';
   }
 
+  // Cada extra se DIBUJA solo cuando aplica. Uno que se ensena y luego se rechaza es
+  // peor que uno que nunca se ensena: el cliente ya lo conto en su cabeza.
+  function renderGIExtras(g){
+    const wrap = document.getElementById('giExtras');
+    const rows = [];
+    if (g <= GI_SERVER_MAX)
+      rows.push({ k:'server', name:'Server at the table', fee:GI_SERVER_FEE,
+        note:'Pouring and clearing, so the chef stays in the kitchen.', on:giState.server });
+    if (giState.meal === 'dinner')
+      rows.push({ k:'lisandro', name:'Chef Lisandro Silva', fee:GI_LISANDRO_FEE,
+        note:'Executive Chef & Founder \u2014 cooks your dinner himself.', on:giState.lisandro });
+    rows.push({ k:'travel', name:'Outside Los Cabos', fee:GI_TRAVEL_FEE,
+      note:'The drive to your villa, charged once.', on:giState.travel });
+
+    // Solo se redibuja cuando CAMBIA la lista de extras aplicables. Redibujar en cada
+    // click le quitaba el foco a quien navega con teclado: marcaba una casilla y el
+    // foco se iba al principio de la pagina.
+    const key = rows.map(r => r.k).join(',');
+    if (wrap.dataset.key === key){
+      for (const r of rows){
+        const lab = wrap.querySelector('[data-x="' + r.k + '"]');
+        if (!lab) continue;
+        lab.classList.toggle('is-on', r.on);
+        lab.querySelector('input').checked = r.on;
+      }
+      return;
+    }
+    wrap.dataset.key = key;
+
+    wrap.innerHTML = '';
+    for (const r of rows){
+      const lab = document.createElement('label');
+      lab.className = 'gi-extra' + (r.on ? ' is-on' : '');
+      lab.dataset.x = r.k;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = r.on;
+      cb.addEventListener('change', () => { giState[r.k] = cb.checked; renderGI(); });
+      const main = document.createElement('span'); main.className = 'x-main';
+      const nm = document.createElement('span'); nm.className = 'x-name'; nm.textContent = r.name;
+      const nt = document.createElement('span'); nt.className = 'x-note'; nt.textContent = r.note;
+      main.append(nm, nt);
+      const fee = document.createElement('span'); fee.className = 'x-fee'; fee.textContent = '+$' + r.fee;
+      lab.append(cb, main, fee);
+      wrap.append(lab);
+    }
+  }
+
   function renderGI(){
     document.getElementById('giPaxCount').textContent = giState.guests;
     const perPerson = parseFloat(document.getElementById('menuSelect').value || 0);
-    const subtotal = perPerson * giState.guests;
+    const g = giState.guests;
+    const small = g < GI_MIN_GUESTS;
+
+    // De ocho en adelante el menu es su precio publicado por cabeza. Abajo de ocho es
+    // el honorario del equipo para ese grupo mas los insumos de ESTE menu por persona.
+    // Las dos formulas se encuentran exactamente en ocho: ahi la de abajo devuelve el
+    // precio publicado al centavo, asi que el numero no da un brinco al cruzar.
+    const food = small ? giFoodPerGuest(perPerson, giState.meal) : 0;
+    const teamFee = small ? chefFeeForMeal(giState.meal, g) : 0;
+    const menuTotal = small ? teamFee + g * food : perPerson * g;
+
+    // Los extras. El mesero solo existe como pregunta hasta cuatro personas: de cinco
+    // en adelante ya esta en el equipo y cobrarlo seria cobrarlo dos veces. Lisandro,
+    // solo en cenas. Los dos son mano de obra, asi que el recargo de temporada los
+    // alcanza; el traslado NO, porque manejar a Todos Santos cuesta lo mismo el 26 de
+    // diciembre que un martes de mayo.
+    const serverOn   = giState.server && g <= GI_SERVER_MAX;
+    const lisandroOn = giState.lisandro && giState.meal === 'dinner';
+    const travelOn   = giState.travel;
+    const extrasService = (serverOn ? GI_SERVER_FEE : 0) + (lisandroOn ? GI_LISANDRO_FEE : 0);
+    const extrasFlat = travelOn ? GI_TRAVEL_FEE : 0;
+
+    const subtotal = menuTotal + extrasService + extrasFlat;
+    // El recargo cae sobre el SERVICIO: lo que queda del menu despues de los insumos,
+    // mas los extras de mano de obra. Nunca sobre la comida.
+    const menuService = small
+      ? teamFee
+      : Math.max(0, perPerson - currentIngredients()) * g;
     const holiday = giIsHoliday(giState.date)
-      ? Math.max(0, perPerson - currentIngredients()) * giState.guests * GI_HOLIDAY_RATE
+      ? (menuService + extrasService) * GI_HOLIDAY_RATE
       : 0;
     const tax = (subtotal + holiday) * GI_TAX_RATE;
     const total = subtotal + holiday + tax;
     const due = giState.mode === 'deposit' ? total * GI_DEPOSIT_RATE : total;
+
+    // Abajo de ocho, el «por persona» publicado no es lo que se cobra, asi que
+    // ensenarlo seria ensenar un numero que no aparece en ningun lado del total. En su
+    // lugar se ensena de que esta hecho: el equipo y la comida, cada uno en su linea.
+    const show = (id, on) => { document.getElementById(id).style.display = on ? '' : 'none'; };
+    show('giPerPersonRow', !small);
+    show('giTeamRow', small);
+    show('giFoodRow', small);
+    if (small){
+      document.getElementById('giTeamLabel').textContent =
+        g <= GI_SERVER_MAX ? 'Chef (served family-style)' : 'Chef & server';
+      document.getElementById('giTeam').textContent = giFmt(teamFee);
+      document.getElementById('giFoodLabel').textContent =
+        'Ingredients \u00b7 ' + g + ' \u00d7 ' + giFmt(food);
+      document.getElementById('giFood').textContent = giFmt(g * food);
+    }
+    show('giServerRow', serverOn);
+    show('giLisandroRow', lisandroOn);
+    show('giTravelRow', travelOn);
+    if (serverOn)   document.getElementById('giServerAmt').textContent   = giFmt(GI_SERVER_FEE);
+    if (lisandroOn) document.getElementById('giLisandroAmt').textContent = giFmt(GI_LISANDRO_FEE);
+    if (travelOn)   document.getElementById('giTravelAmt').textContent   = giFmt(GI_TRAVEL_FEE);
 
     document.getElementById('giPerPerson').textContent = '$' + perPerson.toFixed(2);
     document.getElementById('giGuestsEcho').textContent = giState.guests;
@@ -931,6 +1128,33 @@
     document.getElementById('giDueLabel').textContent = giState.mode === 'deposit' ? 'Due Today · 30% Deposit' : 'Due Today · Full Payment';
     document.getElementById('giDue').textContent = giFmt(due);
     document.getElementById('menuDesc').textContent = currentMenuDesc();
+
+    // EL EMPUJON. Un grupo de seis contrata exactamente al mismo chef y al mismo
+    // mesero que uno de doce, asi que paga mas por cabeza que uno de ocho — es
+    // aritmetica de cuantas personas se reparten el equipo. Esconderlo no sirve —
+    // el cliente esta moviendo el contador y viendo el numero — y dicho en voz alta,
+    // con el ahorro exacto, la misma verdad se vuelve una razon para invitar a dos mas.
+    const nudgeEl = document.getElementById('giNudge');
+    let nudge = '';
+    if (small && g >= 5){
+      const at8 = GI_MIN_GUESTS * perPerson;
+      const svc8 = Math.max(0, perPerson - currentIngredients()) * GI_MIN_GUESTS;
+      const ex8 = (giState.lisandro && giState.meal === 'dinner' ? GI_LISANDRO_FEE : 0);
+      const flat8 = travelOn ? GI_TRAVEL_FEE : 0;
+      const sub8 = at8 + ex8 + flat8;
+      const hol8 = giIsHoliday(giState.date) ? (svc8 + ex8) * GI_HOLIDAY_RATE : 0;
+      const each8 = (sub8 + hol8) * (1 + GI_TAX_RATE) / GI_MIN_GUESTS;
+      const saving = total / g - each8;
+      if (saving >= 1){
+        const more = GI_MIN_GUESTS - g;
+        nudge = (more === 1 ? 'One more guest' : more + ' more guests')
+              + ' and everyone pays ' + giFmt(saving) + ' less each. The team is the same size either way.';
+      }
+    }
+    nudgeEl.textContent = nudge;
+    nudgeEl.style.display = nudge ? '' : 'none';
+
+    renderGIExtras(g);
 
     // Google Calendar — opens Google's own create-event screen so the guest picks the date/time there
     const calText = encodeURIComponent(`Private Chef — ${currentMenuName()}`);
@@ -952,6 +1176,10 @@
       `Meal: ${giState.meal}\n` +
       `Menu: ${currentMenuName()}\n` +
       `Guests: ${giState.guests}\n` +
+      (small ? `Priced for a small group: team ${giFmt(teamFee)} + ingredients ${giFmt(food)}/guest \u00d7 ${g} = ${giFmt(menuTotal)}\n` : '') +
+      (serverOn   ? `Server at the table: +${giFmt(GI_SERVER_FEE)}\n` : '') +
+      (lisandroOn ? `Chef Lisandro Silva: +${giFmt(GI_LISANDRO_FEE)}\n` : '') +
+      (travelOn   ? `Outside Los Cabos: +${giFmt(GI_TRAVEL_FEE)}\n` : '') +
       `Location: ${giState.location}\n` +
       `Payment: ${giState.mode === 'deposit' ? '30% deposit' : 'full payment'} — Total ${giFmt(total)}, due now ${giFmt(due)}\n\n` +
       (giState.date ? `Date: ${giState.date}\n` : '') +
@@ -983,7 +1211,7 @@
     if (giState.guests < GI_MAX_GUESTS){ giState.guests++; renderGI(); }
   });
   document.getElementById('giPaxMinus').addEventListener('click', () => {
-    if (giState.guests > GI_MIN_GUESTS){ giState.guests--; renderGI(); }
+    if (giState.guests > GI_FLOOR_GUESTS){ giState.guests--; renderGI(); }
   });
   document.getElementById('giDate').addEventListener('change', e => {
     giState.date = e.target.value; renderGI();
